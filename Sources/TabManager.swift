@@ -3785,6 +3785,21 @@ class TabManager: ObservableObject {
         // Child-exit on the last panel should collapse the workspace, matching explicit close
         // semantics (and close the window when it was the last workspace).
         if tab.panels.count <= 1 {
+            // margin: a shell that dies right after launch would close the only
+            // window and quit the app. Start a fresh shell in place instead.
+            if tabs.count <= 1, Self.consumeStartupRespawn(),
+               let exitedSurface = runtimeSurface ?? tab.terminalPanel(for: surfaceId)?.surface,
+               let respawn = lastTerminalChildExitRecoveryAction(
+                   tabId: tabId,
+                   surfaceId: surfaceId,
+                   runtimeSurface: exitedSurface
+               ) {
+#if DEBUG
+                cmuxDebugLog("surface.close.childExited.startupRespawn surface=\(surfaceId.uuidString.prefix(5)) attempt=\(Self.startupRespawnCount)")
+#endif
+                respawn()
+                return
+            }
             if tabs.count <= 1 {
                 if let app = AppDelegate.shared {
                     // Notification cleanup belongs to the committed outcome:
@@ -3814,6 +3829,24 @@ class TabManager: ObservableObject {
         }
 
         closeRuntimeSurface(tabId: tabId, surfaceId: surfaceId)
+    }
+
+    /// margin: startup window during which the last terminal's shell exiting is
+    /// treated as a launch hiccup (respawn) rather than a request to close.
+    private static let startupRespawnWindow: TimeInterval = 20
+    private static let maxStartupRespawns = 3
+    private static var startupRespawnCount = 0
+
+    /// True (and counts one attempt) while the app is still starting up and the
+    /// respawn budget is not spent.
+    private static func consumeStartupRespawn() -> Bool {
+        guard let launched = NSRunningApplication.current.launchDate,
+              Date().timeIntervalSince(launched) < startupRespawnWindow,
+              startupRespawnCount < maxStartupRespawns else {
+            return false
+        }
+        startupRespawnCount += 1
+        return true
     }
 
     /// Returns a one-shot close-transaction rollback. It revalidates the exact
