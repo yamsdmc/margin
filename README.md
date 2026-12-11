@@ -146,8 +146,6 @@ A personal project, in progress:
 - margin shows its own name and icon (Dock, menu bar, About, Quit), but inside
   it is still cmux: the `.app` file, bundle identifiers, the `cmux` command,
   `CMUX_*` environment variables and many interface strings.
-- Development builds can quit at launch if the first terminal exits: opening a
-  second workspace (`⌘N`) works around it.
 - No three-way merge for conflicts yet.
 
 ## License
