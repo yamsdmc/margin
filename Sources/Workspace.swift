@@ -15465,7 +15465,7 @@ extension Workspace: BonsplitDelegate {
                     )
                 }
             case .openJDiff:
-                // Diff du dépôt du terminal de CE panneau (pas forcément celui qui a le focus).
+                // Diff the repo of THIS pane's terminal (not necessarily the focused one).
                 let terminal = selectedTerminalPanel(inPane: pane)
                 let cwd = terminal.flatMap { panelDirectories[$0.id] ?? $0.requestedWorkingDirectory }
                 if AppDelegate.shared?.openJDiff(workspace: self, cwd: cwd, surfaceId: terminal?.id) != true {

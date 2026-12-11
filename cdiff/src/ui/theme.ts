@@ -2,7 +2,7 @@ import { EditorView } from "@codemirror/view";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags as t } from "@lezer/highlight";
 
-// Palette Darcula (WebStorm / IntelliJ)
+// Darcula palette (WebStorm / IntelliJ)
 export const darculaTheme = EditorView.theme(
   {
     "&": { backgroundColor: "#2B2B2B", color: "#A9B7C6", height: "100%" },

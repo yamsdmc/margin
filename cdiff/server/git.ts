@@ -12,9 +12,9 @@ export interface ChangedFile {
   path: string;
   origPath?: string;
   status: FileStatus;
-  /** Des changements sont dans l'index (inclus dans le prochain commit). */
+  /** Some changes are in the index (included in the next commit). */
   staged: boolean;
-  /** Des changements ne sont pas encore dans l'index. */
+  /** Some changes are not in the index yet. */
   unstaged: boolean;
 }
 
@@ -23,7 +23,7 @@ export interface FileDiffSource {
   status: FileStatus;
   base: string;
   local: string;
-  /** Contenu actuel de l'index (ce qui partira au commit). */
+  /** Current index content (what will go into the commit). */
   index: string;
   baseLabel: string;
   localEditable: boolean;
@@ -44,7 +44,7 @@ export class GitRepo {
 
   private safePath(p: string): string {
     const abs = resolve(this.root, p);
-    if (!abs.startsWith(this.root + sep)) throw new Error(`Chemin hors du dépôt : ${p}`);
+    if (!abs.startsWith(this.root + sep)) throw new Error(`Path outside the repository: ${p}`);
     return abs;
   }
 
@@ -86,7 +86,7 @@ export class GitRepo {
     try {
       return (await this.git(["show", `:${path}`])).stdout;
     } catch {
-      return null; // absent de l'index
+      return null; // not in the index
     }
   }
 
@@ -94,7 +94,7 @@ export class GitRepo {
     const abs = this.safePath(path);
     try {
       const s = await stat(abs);
-      if (s.size > MAX_BYTES) throw new Error("Fichier trop gros pour le diff");
+      if (s.size > MAX_BYTES) throw new Error("File too large to diff");
       return await readFile(abs);
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code === "ENOENT") return Buffer.alloc(0);
@@ -129,7 +129,7 @@ export class GitRepo {
     await writeFile(this.safePath(path), content, "utf8");
   }
 
-  /** Écrit un contenu précis dans l'index, sans toucher au fichier (staging bloc par bloc). */
+  /** Writes exact content to the index without touching the file (chunk-by-chunk staging). */
   async stageContent(path: string, content: string): Promise<void> {
     const abs = this.safePath(path);
     const sha = (await this.gitInput(["hash-object", "-w", "--stdin"], content)).trim();
@@ -151,7 +151,7 @@ export class GitRepo {
   }
 
   async commit(message: string): Promise<string> {
-    if (!message.trim()) throw new Error("Message de commit vide");
+    if (!message.trim()) throw new Error("Empty commit message");
     await this.git(["commit", "-q", "-m", message]);
     return this.headSha();
   }
@@ -163,7 +163,7 @@ export class GitRepo {
       let err = "";
       p.stdout.on("data", (d) => (out += d));
       p.stderr.on("data", (d) => (err += d));
-      p.on("close", (code) => (code === 0 ? ok(out) : ko(new Error(err || `git ${args[0]} a échoué`))));
+      p.on("close", (code) => (code === 0 ? ok(out) : ko(new Error(err || `git ${args[0]} failed`))));
       p.stdin.end(input);
     });
   }

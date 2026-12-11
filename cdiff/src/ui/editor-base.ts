@@ -8,7 +8,7 @@ export const editorBase = (path: string): Extension[] => [
   darculaTheme, darculaHighlight, languageFor(path),
 ];
 
-/** Plus petit remplacement transformant `from` en `to` (garde curseur et historique propres). */
+/** Smallest replacement turning `from` into `to` (keeps cursor and history clean). */
 export function minimalChange(from: string, to: string) {
   let s = 0;
   while (s < from.length && s < to.length && from[s] === to[s]) s++;

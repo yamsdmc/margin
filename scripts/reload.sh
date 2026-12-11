@@ -1452,6 +1452,13 @@ fi
 # CMUX_TUI_CLIENT_LOCAL. CMUX_SKIP_CMUX_TUI_CLIENT=1 defers to the install step,
 # which keeps an existing bundled copy and resolves only when there is none. The
 # resolver's progress lines go to the reload log; they print here only on failure.
+# margin: this repository does not carry cmux's git history, so the resolver
+# cannot find a published cmux-tui client. Default to the client published for
+# the cmux commit margin forked from (resolved once from upstream history).
+if [[ -z "$CMUX_TUI_CLIENT_MANIFEST_URL_VALUE" && -z "${CMUX_TUI_CLIENT_LOCAL:-}" ]]; then
+  : "${CMUX_TUI_CLIENT_MANIFEST_URL:=https://files.cmux.com/cmux-tui/294085a0f6342497e0d465d57899f6c161b4aed2/manifest.json}"
+  export CMUX_TUI_CLIENT_MANIFEST_URL
+fi
 CMUX_TUI_CLIENT_COMMIT=""
 CMUX_TUI_CLIENT_RESOLVE_LOG=""
 if [[ "${CMUX_SKIP_CMUX_TUI_CLIENT:-}" != "1" \
@@ -1673,8 +1680,8 @@ if [[ "${CMUX_DISABLE_AUTOMATIC_PACKAGE_RESOLUTION:-}" == "1" ]]; then
 fi
 if [[ -z "$TAG" ]]; then
   XCODEBUILD_ARGS+=(
-    INFOPLIST_KEY_CFBundleName="$APP_NAME"
-    INFOPLIST_KEY_CFBundleDisplayName="$APP_NAME"
+    INFOPLIST_KEY_CFBundleName="${APP_NAME/cmux/margin}"
+    INFOPLIST_KEY_CFBundleDisplayName="${APP_NAME/cmux/margin}"
   )
 fi
 XCODEBUILD_ARGS+=(PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID")
@@ -1983,10 +1990,13 @@ if [[ -n "$TAG" && "$APP_NAME" != "$SEARCH_APP_NAME" ]]; then
   /bin/cp -cR "$APP_PATH" "$TAG_APP_STAGING_PATH"
   INFO_PLIST="$TAG_APP_STAGING_PATH/Contents/Info.plist"
   if [[ -f "$INFO_PLIST" ]]; then
-    /usr/libexec/PlistBuddy -c "Set :CFBundleName $APP_NAME" "$INFO_PLIST" 2>/dev/null \
-      || /usr/libexec/PlistBuddy -c "Add :CFBundleName string $APP_NAME" "$INFO_PLIST"
-    /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $APP_NAME" "$INFO_PLIST" 2>/dev/null \
-      || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string $APP_NAME" "$INFO_PLIST"
+    # margin: the .app file keeps the "cmux DEV <tag>" name the scripts rely on; the
+    # name shown in the Dock and menu bar is "margin DEV <tag>".
+    DISPLAY_NAME="${APP_NAME/cmux/margin}"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleName $DISPLAY_NAME" "$INFO_PLIST" 2>/dev/null \
+      || /usr/libexec/PlistBuddy -c "Add :CFBundleName string $DISPLAY_NAME" "$INFO_PLIST"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $DISPLAY_NAME" "$INFO_PLIST" 2>/dev/null \
+      || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string $DISPLAY_NAME" "$INFO_PLIST"
     /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" "$INFO_PLIST" 2>/dev/null \
       || /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string $BUNDLE_ID" "$INFO_PLIST"
     if [[ -n "${TAG_SLUG:-}" ]]; then

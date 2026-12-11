@@ -266,7 +266,7 @@ final class SidebarRowIconTextLine: NSView {
     private let metadataButton = SidebarRowLinkButton()
     private let markdownTextView = SidebarRowMarkdownTextView()
     private let secondTextView = SidebarRowTextView(lines: 1)
-    /// Bouton ± au bout de la ligne de branche : ouvre le diff façon JetBrains.
+    /// ± button at the end of the branch line: opens the JetBrains-style diff.
     private let diffButton = NSButton()
     private var onOpenDiff: (() -> Void)?
     private var iconSize: CGFloat = 0

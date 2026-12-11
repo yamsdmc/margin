@@ -1,4 +1,4 @@
-// Contrat entre l'UI et git. Aujourd'hui : HTTP (Vite). Demain dans cmux : pont Swift (WKWebView).
+// Contract between the UI and git: HTTP (Vite) in the browser, Swift bridge (WKWebView) in cmux.
 export type FileStatus = "modified" | "added" | "deleted" | "renamed" | "untracked";
 
 export interface ChangedFile {
@@ -28,6 +28,6 @@ export interface GitBackend {
   stageFile(path: string): Promise<void>;
   unstageFile(path: string): Promise<void>;
   commit(message: string): Promise<string>;
-  /** Colle le prompt de revue dans le terminal d'origine (cmux). Absent : copie dans le presse-papiers. */
+  /** Pastes the review prompt into the originating terminal (cmux). When absent: copy to the clipboard. */
   sendPrompt?(text: string): Promise<void>;
 }

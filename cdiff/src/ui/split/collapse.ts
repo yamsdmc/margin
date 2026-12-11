@@ -3,7 +3,7 @@ import { Decoration, EditorView, WidgetType, type DecorationSet } from "@codemir
 import type { Chunk } from "@codemirror/merge";
 import { chunkRange, type Side } from "./decorations";
 
-const MARGIN = 3; // lignes de contexte gardées autour de chaque bloc
+const MARGIN = 3; // context lines kept around each chunk
 const MIN_HIDDEN = 4;
 
 class CollapsedWidget extends WidgetType {
@@ -12,8 +12,8 @@ class CollapsedWidget extends WidgetType {
   toDOM() {
     const el = document.createElement("div");
     el.className = "cm-diff-collapsed";
-    el.textContent = `⋯  ${this.lines} lignes inchangées`;
-    el.title = "Cliquer pour déplier";
+    el.textContent = `⋯  ${this.lines} unchanged line${this.lines === 1 ? "" : "s"}`;
+    el.title = "Click to expand";
     el.addEventListener("mousedown", (e) => { e.preventDefault(); this.onExpand(this.key); });
     return el;
   }
@@ -31,8 +31,8 @@ export const collapseField = StateField.define<DecorationSet>({
 });
 
 /**
- * Replie les zones identiques entre deux blocs. La clé d'une zone est son numéro
- * de première ligne côté HEAD (qui ne bouge pas), partagée par les deux côtés.
+ * Collapses identical regions between two chunks. A region's key is its first
+ * line number on the HEAD side (which doesn't move), shared by both sides.
  */
 export function buildCollapse(
   docs: Record<Side, Text>, chunks: readonly Chunk[], side: Side,
@@ -42,7 +42,7 @@ export function buildCollapse(
   const ranges: Range<Decoration>[] = [];
   const n = chunks.length;
   for (let i = 0; i <= n; i++) {
-    // Zone identique entre le bloc i-1 et le bloc i (ou les bords du fichier).
+    // Identical region between chunk i-1 and chunk i (or the file edges).
     const prev = i > 0 ? chunks[i - 1]! : null;
     const next = i < n ? chunks[i]! : null;
     const from = prev ? chunkRange(prev, side).to : 0;

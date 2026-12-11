@@ -9,19 +9,19 @@ const setComments = StateEffect.define<ReviewComment[]>();
 const setHover = StateEffect.define<number | null>();
 const setDrag = StateEffect.define<Range | null>();
 
-/** Encart à focaliser au prochain rendu (nouvelle remarque ou « Modifier »). */
+/** Comment box to focus on next render (new comment or "Edit"). */
 let focusId: string | null = null;
 
 const clampLine = (doc: Text, n: number) => Math.min(Math.max(1, n), doc.lines);
 
-/** Ligne (1-based) sous l'ordonnée écran `y`, ou null hors du document. */
+/** Line (1-based) under screen y-coordinate `y`, or null outside the document. */
 function lineAtY(view: EditorView, y: number): number | null {
   const h = y - view.documentTop;
   if (h < 0 || h > view.contentHeight) return null;
   return view.state.doc.lineAt(view.lineBlockAtHeight(h).from).number;
 }
 
-const rangeLabel = (c: Range) => (c.from === c.to ? `Ligne ${c.from}` : `Lignes ${c.from}–${c.to}`);
+const rangeLabel = (c: Range) => (c.from === c.to ? `Line ${c.from}` : `Lines ${c.from}–${c.to}`);
 
 function button(label: string, cls: string, onClick: () => void) {
   const b = document.createElement("button");
@@ -36,14 +36,14 @@ class CommentWidget extends WidgetType {
 
   eq(o: CommentWidget) {
     const a = this.c, b = o.c;
-    // En édition, le texte change sans redessin : ne pas recréer le textarea (focus, curseur).
+    // While editing, the text changes without redraw: don't recreate the textarea (focus, cursor).
     return a.id === b.id && a.editing === b.editing && a.from === b.from && a.to === b.to
       && (a.editing || a.text === b.text);
   }
 
   get estimatedHeight() { return this.c.editing ? 118 : 52; }
 
-  ignoreEvent() { return true; } // CodeMirror laisse l'encart gérer clavier et souris
+  ignoreEvent() { return true; } // CodeMirror lets the box handle keyboard and mouse
 
   toDOM() {
     const { c, ctx: { store } } = this;
@@ -58,7 +58,7 @@ class CommentWidget extends WidgetType {
       const ta = document.createElement("textarea");
       ta.rows = 3;
       ta.value = c.text;
-      ta.placeholder = "Remarque ou question pour l'agent…  (⌘↩ pour ajouter, Échap pour annuler)";
+      ta.placeholder = "Comment or question for the agent…  (⌘↩ to add, Esc to cancel)";
       const save = () => {
         const text = ta.value.trim();
         if (!text) return cancel();
@@ -70,13 +70,13 @@ class CommentWidget extends WidgetType {
       };
       ta.addEventListener("input", () => store.update(c.id, { text: ta.value }, true));
       ta.addEventListener("keydown", (e) => {
-        e.stopPropagation(); // pas de F7 / Alt+→ de la page pendant la frappe
+        e.stopPropagation(); // no page F7 / Alt+→ while typing
         if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); save(); }
         if (e.key === "Escape") { e.preventDefault(); cancel(); }
       });
       const actions = document.createElement("div");
       actions.className = "review-actions";
-      actions.append(button("Ajouter", "primary", save), button("Annuler", "", cancel));
+      actions.append(button("Add", "primary", save), button("Cancel", "", cancel));
       box.append(ta, actions);
       if (focusId === c.id) {
         focusId = null;
@@ -86,8 +86,8 @@ class CommentWidget extends WidgetType {
       const tools = document.createElement("span");
       tools.className = "review-tools";
       tools.append(
-        button("Modifier", "", () => { focusId = c.id; store.update(c.id, { editing: true, prevText: c.text }); }),
-        button("Supprimer", "", () => store.remove(c.id)),
+        button("Edit", "", () => { focusId = c.id; store.update(c.id, { editing: true, prevText: c.text }); }),
+        button("Delete", "", () => store.remove(c.id)),
       );
       head.append(tools);
       const body = document.createElement("div");
@@ -122,20 +122,20 @@ class PlusMarker extends GutterMarker {
     const s = document.createElement("span");
     s.className = "review-plus";
     s.textContent = "+";
-    s.title = "Commenter cette ligne (glisser pour plusieurs lignes)";
+    s.title = "Comment on this line (drag for multiple lines)";
     return s;
   }
 }
 const plus = new PlusMarker();
 
-/** Ouvre un encart sur [from, to] (lignes 1-based). */
+/** Opens a comment box on [from, to] (1-based lines). */
 function openDraft(view: EditorView, ctx: Ctx, from: number, to: number) {
   const doc = view.state.doc;
   const code = doc.sliceString(doc.line(from).from, doc.line(to).to);
   focusId = ctx.store.add({ path: ctx.path, side: ctx.side, from, to, code });
 }
 
-/** Clic sur « + » : sélection existante qui contient la ligne, sinon glisser pour étendre. */
+/** Click on "+": use an existing selection containing the line, otherwise drag to extend. */
 function startComment(view: EditorView, ctx: Ctx, line: number, event: MouseEvent) {
   event.preventDefault();
   const doc = view.state.doc;
@@ -165,8 +165,8 @@ function startComment(view: EditorView, ctx: Ctx, line: number, event: MouseEven
 }
 
 /**
- * Commentaires de revue façon merge request : un « + » apparaît dans la gouttière au survol
- * d'une ligne ; clic (ou glisser sur plusieurs lignes) pour écrire une remarque.
+ * Merge-request-style review comments: a "+" appears in the gutter when hovering
+ * a line; click (or drag across several lines) to write a comment.
  */
 export function reviewComments(ctx: Ctx): Extension {
   const field = StateField.define<ReviewState>({

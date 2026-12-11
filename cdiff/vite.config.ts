@@ -2,8 +2,8 @@ import { defineConfig, type Plugin } from "vite";
 import { gitApiPlugin } from "./server/git-api-plugin";
 
 /**
- * Build en un seul fichier HTML : le panneau diff de cmux n'autorise que les
- * scripts et styles intégrés à la page (CSP du schéma cmux-diff-viewer).
+ * Build to a single HTML file: the cmux diff panel only allows scripts and
+ * styles inlined in the page (CSP of the cmux-diff-viewer scheme).
  */
 function singleFile(): Plugin {
   return {

@@ -9,7 +9,7 @@ import { UnifiedView } from "./ui/unified-view";
 import { ReviewStore } from "./review/review-store";
 import { buildReviewPrompt } from "./review/prompt";
 
-// Dans cmux : pont Swift. Dans le navigateur : serveur Vite.
+// In cmux: Swift bridge. In the browser: Vite server.
 const config = cmuxConfig();
 const backend: GitBackend = config ? new CmuxBridgeGitBackend(config) : new HttpGitBackend();
 const app = document.getElementById("app")!;
@@ -24,10 +24,10 @@ function readStoredSettings(): Partial<DiffSettings> {
   try {
     return JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}");
   } catch {
-    return {}; // localStorage indisponible (schéma personnalisé dans cmux)
+    return {}; // localStorage unavailable (custom scheme in cmux)
   }
 }
-// Surcharges par URL (?mode=unified&whitespace=all), utiles pour ouvrir une vue précise depuis cmux.
+// URL overrides (?mode=unified&whitespace=all), handy for opening a specific view from cmux.
 const params = new URLSearchParams(location.search);
 if (params.get("mode") === "split" || params.get("mode") === "unified") settings.mode = params.get("mode") as DiffSettings["mode"];
 const ws = params.get("whitespace");
@@ -35,27 +35,27 @@ if (ws === "none" || ws === "trim" || ws === "all") settings.whitespace = ws;
 
 app.innerHTML = `
   <div class="toolbar">
-    <button data-act="prev" title="Différence précédente (Shift+F7)">↑</button>
-    <button data-act="next" title="Différence suivante (F7)">↓</button>
+    <button data-act="prev" title="Previous difference (Shift+F7)">↑</button>
+    <button data-act="next" title="Next difference (F7)">↓</button>
     <span class="sep"></span>
-    <button data-act="prev-file" title="Fichier précédent (Alt+←)">←</button>
-    <button data-act="next-file" title="Fichier suivant (Alt+→)">→</button>
+    <button data-act="prev-file" title="Previous file (Alt+←)">←</button>
+    <button data-act="next-file" title="Next file (Alt+→)">→</button>
     <span class="sep"></span>
     <select data-set="mode">
-      <option value="split">Côte à côte</option>
-      <option value="unified">Unifié</option>
+      <option value="split">Side by side</option>
+      <option value="unified">Unified</option>
     </select>
-    <select data-set="whitespace" title="Espaces (vue côte à côte)">
-      <option value="none">Ne pas ignorer les espaces</option>
-      <option value="trim">Ignorer les espaces en début/fin</option>
-      <option value="all">Ignorer tous les espaces</option>
+    <select data-set="whitespace" title="Whitespace (side-by-side view)">
+      <option value="none">Don't ignore whitespace</option>
+      <option value="trim">Ignore leading/trailing whitespace</option>
+      <option value="all">Ignore all whitespace</option>
     </select>
-    <label class="toggle"><input type="checkbox" data-set="collapse" /> Replier l'inchangé</label>
-    <label class="toggle"><input type="checkbox" data-set="syncScroll" /> Défilement synchronisé</label>
+    <label class="toggle"><input type="checkbox" data-set="collapse" /> Collapse unchanged</label>
+    <label class="toggle"><input type="checkbox" data-set="syncScroll" /> Sync scrolling</label>
     <span class="grow"></span>
     <span class="review-bar" hidden>
-      <button data-act="copy-review" title="Copier le prompt de revue">Copier</button>
-      <button data-act="send-review" class="primary" title="Mettre les remarques en forme et les envoyer à l'agent"></button>
+      <button data-act="copy-review" title="Copy the review prompt">Copy</button>
+      <button data-act="send-review" class="primary" title="Format the comments and send them to the agent"></button>
     </span>
     <span class="save-state"></span>
     <span class="counter"></span>
@@ -84,7 +84,7 @@ async function guard(action: () => Promise<unknown>) {
   }
 }
 
-// ----- Revue : remarques sur les lignes, envoyées en un prompt -----
+// ----- Review: line comments, sent as one prompt -----
 
 const review = new ReviewStore(`cdiff.review:${config?.repo ?? location.host}`);
 let repoName = config?.repo.split("/").pop() ?? "";
@@ -94,7 +94,7 @@ function syncReviewBar() {
   const n = review.sendable().length;
   reviewBar.hidden = n === 0;
   $(".review-bar .primary").textContent = backend.sendPrompt
-    ? `Envoyer les retours (${n})` : `Copier les retours (${n})`;
+    ? `Send review (${n})` : `Copy review (${n})`;
   $<HTMLButtonElement>('[data-act="copy-review"]').hidden = !backend.sendPrompt;
 }
 review.subscribe(syncReviewBar);
@@ -103,7 +103,7 @@ async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
-    const ta = document.createElement("textarea"); // presse-papiers asynchrone refusé
+    const ta = document.createElement("textarea"); // async clipboard denied
     ta.value = text;
     document.body.append(ta);
     ta.select();
@@ -119,14 +119,14 @@ async function sendReview(copyOnly: boolean) {
   if (!copyOnly && backend.sendPrompt) {
     await backend.sendPrompt(prompt);
     review.clear();
-    notify("Prompt collé dans le terminal : relis-le puis Entrée");
+    notify("Prompt pasted into the terminal: review it, then press Enter");
   } else {
     await copyText(prompt);
-    notify(`Prompt copié (${comments.length} remarque${comments.length > 1 ? "s" : ""})`);
+    notify(`Prompt copied (${comments.length} comment${comments.length > 1 ? "s" : ""})`);
   }
 }
 
-// ----- Vue de diff -----
+// ----- Diff view -----
 
 let source: FileDiffSource | null = null;
 let viewer: DiffViewer | null = null;
@@ -135,20 +135,20 @@ let saveTimer = 0;
 const callbacks: ViewerCallbacks = {
   onChunksChange(count, current) {
     const s = count > 1 ? "s" : "";
-    counter.textContent = count === 0 ? "Aucune différence"
-      : current >= 0 ? `${current + 1} / ${count} différence${s}` : `${count} différence${s}`;
+    counter.textContent = count === 0 ? "No differences"
+      : current >= 0 ? `${current + 1} / ${count} difference${s}` : `${count} difference${s}`;
   },
   onLocalChange(content) {
     if (!source) return;
     const path = source.path;
     source.local = content;
-    saveState.textContent = "Modifié…";
+    saveState.textContent = "Modified…";
     clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => guard(async () => {
       await backend.save(path, content);
-      saveState.textContent = "Enregistré";
+      saveState.textContent = "Saved";
       await refresh();
-    }), 500); // sauvegarde auto, comme JetBrains
+    }), 500); // auto-save, like JetBrains
   },
   async onStage(content) {
     if (!source) return;
@@ -164,7 +164,7 @@ function mountViewer() {
   slot.innerHTML = "";
   if (!source) return;
   if (source.binary) {
-    slot.innerHTML = `<div class="empty">Fichier binaire : pas de diff texte.</div>`;
+    slot.innerHTML = `<div class="empty">Binary file: no text diff.</div>`;
     return;
   }
   viewer = settings.mode === "split"
@@ -174,7 +174,7 @@ function mountViewer() {
   viewer.load(source);
 }
 
-// ----- Liste des fichiers + commit -----
+// ----- File list + commit -----
 
 const files = new FileList({
   select: (path) => guard(async () => {
@@ -194,16 +194,16 @@ const files = new FileList({
   commit: (message) => guard(async () => {
     const sha = await backend.commit(message);
     files.clearMessage();
-    notify(`Commit ${sha} créé`);
+    notify(`Commit ${sha} created`);
     files.selected = null;
     await refresh();
   }),
 });
 app.querySelector(".main")!.prepend(files.dom);
 
-/** Recharge le fichier ouvert s'il a changé sur le disque (ex. modifié par un agent), comme JetBrains. */
+/** Reloads the open file if it changed on disk (e.g. edited by an agent), like JetBrains. */
 async function reloadIfChangedOnDisk() {
-  if (!source || saveState.textContent === "Modifié…") return; // une sauvegarde est en attente
+  if (!source || saveState.textContent === "Modified…") return; // a save is pending
   const fresh = await backend.diffSource(source.path);
   if (fresh.local === source.local && fresh.base === source.base) {
     if (fresh.index !== source.index) { source.index = fresh.index; viewer?.setIndex(fresh.index); }
@@ -235,11 +235,11 @@ async function doRefresh() {
     const wanted = new URLSearchParams(location.search).get("file");
     const first = list.find((f) => f.path === wanted) ?? list[0];
     if (first) files.select(first.path);
-    else { source = null; mountViewer(); slot.innerHTML = `<div class="empty">Aucun changement.</div>`; }
+    else { source = null; mountViewer(); slot.innerHTML = `<div class="empty">No changes.</div>`; }
   }
 }
 
-// ----- Barre d'outils et raccourcis -----
+// ----- Toolbar and shortcuts -----
 
 function syncToolbar() {
   $<HTMLSelectElement>('[data-set="mode"]').value = settings.mode;
@@ -258,7 +258,7 @@ app.querySelector(".toolbar")!.addEventListener("change", (e) => {
   if (!key) return;
   const value = el instanceof HTMLInputElement && el.type === "checkbox" ? el.checked : el.value;
   Object.assign(settings, { [key]: value });
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* indisponible */ }
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* unavailable */ }
   syncToolbar();
   mountViewer();
 });
@@ -279,7 +279,7 @@ window.addEventListener("keydown", (e) => {
   if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); files.step(-1); }
 });
 window.addEventListener("focus", () => guard(refresh));
-// Rafraîchissement auto (fichiers modifiés par un agent, un autre éditeur…), seulement onglet visible.
+// Auto-refresh (files changed by an agent, another editor…), only while the tab is visible.
 setInterval(() => {
   if (document.visibilityState === "visible") void guard(refresh);
 }, 2000);

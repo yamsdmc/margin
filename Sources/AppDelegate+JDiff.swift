@@ -4,9 +4,9 @@ import CmuxSettings
 import CmuxWorkspaces
 import CmuxControlSocket
 
-/// Ouverture du diff façon JetBrains (cdiff) depuis l'app : raccourci ⌘⌃⇧J et
-/// palette « Open JetBrains-style Diff ». Lance le CLI embarqué `cmux jdiff`
-/// sur le dossier du terminal actif, comme `openDiffViewerForFocusedWorkspace`.
+/// Opens the JetBrains-style diff (cdiff) from the app: ⌘⌃⇧J shortcut and the
+/// "Open JetBrains-style Diff" palette command. Runs the bundled `cmux jdiff` CLI
+/// on the active terminal's directory, like `openDiffViewerForFocusedWorkspace`.
 extension AppDelegate {
     private static var jdiffProcesses: [Int32: Process] = [:]
 
@@ -16,8 +16,8 @@ extension AppDelegate {
         return openJDiff(workspace: workspace, cwd: nil, surfaceId: nil)
     }
 
-    /// Ouvre le diff du dépôt contenant `cwd` (par défaut : dossier du terminal actif
-    /// de `workspace`) dans un panneau à côté de `surfaceId` (par défaut : le focus).
+    /// Opens the diff of the repository containing `cwd` (default: the directory of
+    /// `workspace`'s active terminal) in a pane next to `surfaceId` (default: the focused one).
     @discardableResult
     func openJDiff(workspace: Workspace, cwd: String?, surfaceId: UUID?) -> Bool {
         guard let cliURL = Bundle.main.resourceURL?.appendingPathComponent("bin/cmux"),
@@ -50,7 +50,7 @@ extension AppDelegate {
             let failed = finished.terminationStatus != 0
             Task { @MainActor in
                 AppDelegate.jdiffProcesses.removeValue(forKey: pid)
-                if failed { NSSound.beep() } // ex. dossier hors d'un dépôt git
+                if failed { NSSound.beep() } // e.g. directory outside a git repository
             }
         }
         do {

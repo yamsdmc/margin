@@ -11,7 +11,7 @@ import { buildCollapse, collapseField, setCollapse } from "./collapse";
 import type { ReviewStore } from "../../review/review-store";
 import { reviewComments } from "../review/review-extension";
 
-interface Span { top: number; bottom: number } // coordonnées document (px)
+interface Span { top: number; bottom: number } // document coordinates (px)
 
 function span(view: EditorView, c: Chunk, side: Side): Span {
   const { from, to, end } = chunkRange(c, side);
@@ -25,11 +25,11 @@ function span(view: EditorView, c: Chunk, side: Side): Span {
   return { top: view.lineBlockAt(from).top, bottom: view.lineBlockAt(Math.min(end, len)).bottom };
 }
 
-/** Décalage entre le haut du scroller et le haut du document (padding). */
+/** Offset between the top of the scroller and the top of the document (padding). */
 const docOffset = (view: EditorView) =>
   view.documentTop - view.scrollDOM.getBoundingClientRect().top + view.scrollDOM.scrollTop;
 
-/** Interpolation par morceaux entre points d'ancrage (src → dst). */
+/** Piecewise interpolation between anchor points (src → dst). */
 function mapY(y: number, anchors: [number, number][]): number {
   for (let i = 1; i < anchors.length; i++) {
     const [s0, d0] = anchors[i - 1]!;
@@ -40,13 +40,13 @@ function mapY(y: number, anchors: [number, number][]): number {
   return dl + (y - sl);
 }
 
-/** Vue côte à côte façon JetBrains : HEAD | bandes courbes | version locale. */
+/** JetBrains-style side-by-side view: HEAD | curved bands | working copy. */
 export class SplitView implements DiffViewer {
   readonly dom: HTMLElement;
   private a!: EditorView;
   private b!: EditorView;
-  private raw: readonly Chunk[] = []; // tous les blocs (staging)
-  private chunks: readonly Chunk[] = []; // blocs affichés (après filtre des espaces)
+  private raw: readonly Chunk[] = []; // all chunks (staging)
+  private chunks: readonly Chunk[] = []; // displayed chunks (after whitespace filtering)
   private index: Text = Text.empty;
   private indexChunks: readonly Chunk[] = [];
   private expanded = new Set<string>();
@@ -98,11 +98,11 @@ export class SplitView implements DiffViewer {
     this.stageable = src.localEditable && src.status !== "untracked";
     this.index = Text.of(src.index.split("\n"));
     this.current = -1;
-    const ro = '<span class="ro">lecture seule</span>';
+    const ro = '<span class="ro">read-only</span>';
     this.titles.a.innerHTML = `<span class="label">${src.baseLabel}</span><span class="path">${src.path}</span>${ro}`;
-    this.titles.b.innerHTML = `<span class="label">Version locale</span><span class="path">${src.path}</span>${src.localEditable ? "" : ro}`;
+    this.titles.b.innerHTML = `<span class="label">Working copy</span><span class="path">${src.path}</span>${src.localEditable ? "" : ro}`;
 
-    // Les encarts de revue changent la hauteur des lignes : redessiner bandes et alignement.
+    // Review boxes change line heights: redraw bands and alignment.
     const geometry = EditorView.updateListener.of((u) => { if (u.geometryChanged) this.schedule(); });
     const base = [...editorBase(src.path), diffDecorations, diffGutter, collapseField, geometry];
     this.a = new EditorView({
@@ -126,7 +126,7 @@ export class SplitView implements DiffViewer {
           EditorView.updateListener.of((u) => {
             if (!u.docChanged) return;
             this.cb.onLocalChange(u.state.doc.toString());
-            queueMicrotask(() => this.recompute()); // pas de dispatch pendant une mise à jour
+            queueMicrotask(() => this.recompute()); // no dispatch during an update
           }),
         ],
       }),
@@ -177,7 +177,7 @@ export class SplitView implements DiffViewer {
     return !this.indexChunks.some((u) => overlaps(c.fromB, c.toB, u.fromB, u.toB));
   }
 
-  // ----- Défilement synchronisé (aligné au centre, comme JetBrains) -----
+  // ----- Sync scrolling (center-aligned, like JetBrains) -----
 
   private onScroll(side: Side) {
     if (this.ignoreScroll[side]) this.ignoreScroll[side] = false;
@@ -206,7 +206,7 @@ export class SplitView implements DiffViewer {
     }
   }
 
-  // ----- Séparateur central : bandes courbes, » et cases de staging -----
+  // ----- Center divider: curved bands, » and staging checkboxes -----
 
   private schedule() {
     cancelAnimationFrame(this.frame);
@@ -220,7 +220,7 @@ export class SplitView implements DiffViewer {
     const h = rect.height;
     const offA = this.a.documentTop - rect.top;
     const offB = this.b.documentTop - rect.top;
-    const k = w * 0.45; // tension de la courbe
+    const k = w * 0.45; // curve tension
     let paths = "";
     let controls = "";
     this.chunks.forEach((c, i) => {
@@ -233,13 +233,13 @@ export class SplitView implements DiffViewer {
       const sel = i === this.current ? " current" : "";
       paths += `<path class="band ${kind}${sel}" d="M0 ${at} C${k} ${at} ${w - k} ${bt} ${w} ${bt} L${w} ${bb} C${w - k} ${bb} ${k} ${ab} 0 ${ab} Z"/>`;
       if (this.editable) {
-        const title = kind === "inserted" ? "Supprimer l'ajout" : "Revenir à la version HEAD";
+        const title = kind === "inserted" ? "Remove the addition" : "Revert to the HEAD version";
         controls += `<button class="revert" data-i="${i}" style="top:${at}px" title="${title}">»</button>`;
       }
       if (this.stageable) {
         const staged = this.isStaged(c);
         controls += `<span class="stage${staged ? " on" : ""}" data-i="${i}" style="top:${bt}px"
-          title="${staged ? "Retirer ce bloc du commit" : "Inclure ce bloc dans le commit"}"></span>`;
+          title="${staged ? "Exclude this chunk from the commit" : "Include this chunk in the commit"}"></span>`;
       }
     });
     this.svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
@@ -270,7 +270,7 @@ export class SplitView implements DiffViewer {
 
   // ----- Actions -----
 
-  /** Remplace le bloc local par la version HEAD (la flèche » de JetBrains). */
+  /** Replaces the local chunk with the HEAD version (JetBrains' » arrow). */
   revert(i: number) {
     const target = this.chunks[i];
     if (!target || !this.editable) return;
@@ -279,7 +279,7 @@ export class SplitView implements DiffViewer {
     this.b.dispatch({ changes: minimalChange(docB.toString(), next), userEvent: "revert" });
   }
 
-  /** Coche/décoche un bloc : l'index devient HEAD + blocs cochés. */
+  /** Checks/unchecks a chunk: the index becomes HEAD + checked chunks. */
   private async toggleStage(i: number) {
     const target = this.chunks[i];
     if (!target) return;

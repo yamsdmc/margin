@@ -91,7 +91,7 @@ html, body, #app { margin: 0; height: 100%; background: var(--bg); color: var(--
 .viewer-slot { flex: 1; display: flex; min-width: 0; }
 .diff.unified .diff-pane { flex: 1; }
 
-/* Cases à cocher façon IntelliJ (fichiers et blocs) */
+/* IntelliJ-style checkboxes (files and chunks) */
 .check, .stage { width: 13px; height: 13px; border: 1px solid #6B6B6B; border-radius: 3px; background: #43494A;
   flex-shrink: 0; cursor: pointer; position: relative; }
 .check.on, .stage.on { background: #4A88C7; border-color: #4A88C7; }
@@ -110,12 +110,12 @@ html, body, #app { margin: 0; height: 100%; background: var(--bg); color: var(--
   padding: 4px 14px; font-size: 12px; cursor: pointer; }
 .commit-btn:disabled { background: #3C3F41; color: #777; border-color: #555; cursor: default; }
 
-/* Zones inchangées repliées */
+/* Collapsed unchanged regions */
 .cm-diff-collapsed { background: #313335; color: #8C8C8C; font-size: 11px; padding: 2px 12px; cursor: pointer;
   border-top: 1px dashed #4A4A4A; border-bottom: 1px dashed #4A4A4A; user-select: none; }
 .cm-diff-collapsed:hover { color: #CCC; background: #383B3D; }
 
-/* Vue unifiée (@codemirror/merge) */
+/* Unified view (@codemirror/merge) */
 .unified .cm-changedLine, .unified .cm-insertedLine { background: var(--ins) !important; }
 .unified .cm-changedText { background: transparent !important; }
 .unified .cm-deletedChunk + .cm-changedLine .cm-changedText, .unified .cm-changedLine .cm-changedText:not(:only-child) { background: #3E6B4C !important; border-radius: 2px; }
@@ -135,7 +135,7 @@ html, body, #app { margin: 0; height: 100%; background: var(--bg); color: var(--
   padding: 8px 14px; border-radius: 6px; box-shadow: 0 4px 16px #0006; font-size: 12px; }
 .toast.error { border-color: #A24A4A; color: #F0A0A0; }
 
-/* ----- Revue : remarques sur les lignes (façon merge request) ----- */
+/* ----- Review: line comments (merge-request style) ----- */
 .cm-review-gutter { width: 16px; }
 .cm-review-gutter .cm-gutterElement { padding: 0; cursor: pointer; }
 .review-plus { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px;

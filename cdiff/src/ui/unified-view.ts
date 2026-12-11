@@ -8,7 +8,7 @@ import { editorBase } from "./editor-base";
 import type { ReviewStore } from "../review/review-store";
 import { reviewComments } from "./review/review-extension";
 
-/** Vue unifiée : la version locale, avec les lignes supprimées intercalées (lecture seule). */
+/** Unified view: the working copy, with deleted lines interleaved (read-only). */
 export class UnifiedView implements DiffViewer {
   readonly dom = document.createElement("div");
   private view?: EditorView;
@@ -20,7 +20,7 @@ export class UnifiedView implements DiffViewer {
   load(src: FileDiffSource) {
     this.dom.innerHTML = `
       <div class="diff-titles"><div class="diff-title">
-        <span class="label">${src.baseLabel} → Version locale</span><span class="path">${src.path}</span>
+        <span class="label">${src.baseLabel} → Working copy</span><span class="path">${src.path}</span>
       </div></div>
       <div class="diff-body"><div class="diff-pane"></div></div>`;
     this.view = new EditorView({
@@ -29,7 +29,6 @@ export class UnifiedView implements DiffViewer {
         doc: src.local,
         extensions: [
           ...editorBase(src.path), history(), keymap.of([...defaultKeymap, ...historyKeymap]),
-          EditorState.phrases.of({ "$ unchanged lines": "$ lignes inchangées" }),
           EditorState.readOnly.of(!src.localEditable),
           reviewComments({ store: this.review, path: src.path, side: "b" }),
           unifiedMergeView({
@@ -52,11 +51,11 @@ export class UnifiedView implements DiffViewer {
   }
 
   private control(type: "accept" | "reject", action: (e: MouseEvent) => void): HTMLElement {
-    if (type === "accept") return document.createElement("span"); // « accepter » n'a pas de sens ici
+    if (type === "accept") return document.createElement("span"); // "accept" makes no sense here
     const btn = document.createElement("button");
     btn.className = "unified-revert";
-    btn.textContent = "» Annuler";
-    btn.title = "Revenir à la version HEAD";
+    btn.textContent = "» Revert";
+    btn.title = "Revert to the HEAD version";
     btn.onmousedown = action;
     return btn;
   }
@@ -69,7 +68,7 @@ export class UnifiedView implements DiffViewer {
     this.cb.onChunksChange(chunks.length, current);
   }
 
-  setIndex() {} // pas de staging bloc par bloc dans la vue unifiée
+  setIndex() {} // no chunk-by-chunk staging in the unified view
 
   next() { if (this.view) { goToNextChunk(this.view); this.view.focus(); } }
   prev() { if (this.view) { goToPreviousChunk(this.view); this.view.focus(); } }

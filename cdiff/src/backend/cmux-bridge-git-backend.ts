@@ -1,9 +1,9 @@
 import type { ChangedFile, FileDiffSource, GitBackend } from "./git-backend";
 
-/** Configuration injectée par `cmux jdiff` dans la page (dépôt ouvert). */
+/** Configuration injected into the page by `cmux jdiff` (the open repository). */
 export interface CmuxConfig {
   repo: string;
-  /** Terminal d'où `cmux jdiff` a été lancé (UUID de surface). */
+  /** Terminal `cmux jdiff` was launched from (surface UUID). */
   terminal?: string;
 }
 
@@ -18,13 +18,13 @@ const handler = (): CdiffHandler | undefined =>
 export const cmuxConfig = (): CmuxConfig | undefined =>
   handler() ? (window as unknown as { __CDIFF__?: CmuxConfig }).__CDIFF__ : undefined;
 
-/** Accès git via le pont Swift de cmux (WKScriptMessageHandlerWithReply « cdiffGit »). */
+/** Git access through the cmux Swift bridge (WKScriptMessageHandlerWithReply "cdiffGit"). */
 export class CmuxBridgeGitBackend implements GitBackend {
   constructor(private config: CmuxConfig) {}
 
   private async call<T>(method: string, params: Record<string, unknown> = {}): Promise<T> {
     const reply = (await handler()!.postMessage({ method, params: { repo: this.config.repo, ...params } })) as BridgeReply<T>;
-    if (!reply?.ok) throw new Error(reply?.error ?? "Erreur du pont git cmux");
+    if (!reply?.ok) throw new Error(reply?.error ?? "cmux git bridge error");
     return reply.result as T;
   }
 

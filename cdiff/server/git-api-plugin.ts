@@ -22,7 +22,7 @@ export function gitApiPlugin(repoDir: string): Plugin {
     name: "cdiff-git-api",
     configureServer(server) {
       const repoPromise = GitRepo.open(repoDir);
-      repoPromise.catch(() => {}); // l'erreur est renvoyée à chaque requête
+      repoPromise.catch(() => {}); // the error is returned on every request
       server.middlewares.use("/api", async (req, res) => {
         try {
           const repo = await repoPromise;
@@ -43,7 +43,7 @@ export function gitApiPlugin(repoDir: string): Plugin {
               case "/commit": return send(res, 200, { sha: await repo.commit(body.message) });
             }
           }
-          send(res, 404, { error: "Route inconnue" });
+          send(res, 404, { error: "Unknown route" });
         } catch (e) {
           send(res, 500, { error: (e as Error).message });
         }

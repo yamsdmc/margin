@@ -11,11 +11,11 @@ export interface DiffSettings {
 export interface ViewerCallbacks {
   onLocalChange(content: string): void;
   onChunksChange(count: number, current: number): void;
-  /** Écrit ce contenu dans l'index git (staging bloc par bloc). */
+  /** Writes this content to the git index (chunk-by-chunk staging). */
   onStage(content: string): Promise<void>;
 }
 
-/** Ce que main.ts attend d'une vue de diff, côte à côte ou unifiée. */
+/** What main.ts expects from a diff view, side by side or unified. */
 export interface DiffViewer {
   readonly dom: HTMLElement;
   load(src: FileDiffSource): void;

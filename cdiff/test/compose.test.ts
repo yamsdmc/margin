@@ -25,5 +25,5 @@ for (let t = 0; t < 3000; t++) {
   if (compose(a, b, chunks, () => true) !== sb) { fails++; if (fails < 4) console.log("all-B", JSON.stringify(sa), JSON.stringify(sb)); }
   if (compose(a, b, chunks, () => false) !== sa) { fails++; if (fails < 4) console.log("all-A", JSON.stringify(sa), JSON.stringify(sb)); }
 }
-console.log(fails === 0 ? "OK compose : 6000 cas" : `ÉCHECS : ${fails}`);
+console.log(fails === 0 ? "OK compose: 6000 cases" : `FAILURES: ${fails}`);
 process.exit(fails ? 1 : 0);

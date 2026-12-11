@@ -20,28 +20,28 @@ export function buildChunks(a: Text, b: Text): readonly Chunk[] {
   return Chunk.build(a, b, { scanLimit: 5000, timeout: 200 });
 }
 
-/** Masque les blocs qui ne diffèrent que par des espaces (option « Ignorer les espaces »). */
+/** Hides chunks that differ only in whitespace (the "Ignore whitespace" option). */
 export function visibleChunks(a: Text, b: Text, chunks: readonly Chunk[], mode: WhitespaceMode): readonly Chunk[] {
   if (mode === "none") return chunks;
   return chunks.filter((c) => normalize(sliceA(a, c), mode) !== normalize(sliceB(b, c), mode));
 }
 
-/** Le surlignage au mot n'a de sens que si le bloc est majoritairement identique (comme JetBrains). */
+/** Word-level highlighting only makes sense when the chunk is mostly identical (like JetBrains). */
 export function worthWordHighlight(chunk: Chunk): boolean {
   const size = Math.max(chunk.toA - chunk.fromA, chunk.toB - chunk.fromB, 1);
   const changed = chunk.changes.reduce((n, c) => n + Math.max(c.toA - c.fromA, c.toB - c.fromB), 0);
   return changed / size < 0.5;
 }
 
-/** Recouvrement de deux plages ; une plage vide « touche » une plage à la même position. */
+/** Overlap of two ranges; an empty range "touches" a range at the same position. */
 export function overlaps(aFrom: number, aTo: number, bFrom: number, bTo: number): boolean {
   if (aFrom === aTo || bFrom === bTo) return aFrom <= bTo && bFrom <= aTo;
   return aFrom < bTo && bFrom < aTo;
 }
 
 /**
- * Reconstruit un document en prenant, pour chaque bloc, la version B (useB) ou A.
- * Sert au staging bloc par bloc : contenu de l'index = HEAD + blocs cochés.
+ * Rebuilds a document by taking, for each chunk, version B (useB) or A.
+ * Used for chunk-by-chunk staging: index content = HEAD + checked chunks.
  */
 export function compose(a: Text, b: Text, chunks: readonly Chunk[], useB: (c: Chunk) => boolean): string {
   let out = "";
@@ -50,7 +50,7 @@ export function compose(a: Text, b: Text, chunks: readonly Chunk[], useB: (c: Ch
     out += a.sliceString(posA, Math.min(c.fromA, a.length));
     if (useB(c)) {
       let ins = sliceB(b, c);
-      // Bloc en fin de fichier : un des deux côtés n'a pas de saut de ligne final.
+      // Chunk at end of file: one of the two sides has no trailing newline.
       if (c.fromB > b.length) out = out.replace(/\n$/, "");
       if (c.fromA > a.length && ins) ins = "\n" + ins.replace(/\n$/, "");
       out += ins;

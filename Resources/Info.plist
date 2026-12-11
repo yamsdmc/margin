@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>margin</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -90,88 +90,11 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>margin</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
-	<key>CMUX_IROH_V2_ENVIRONMENT</key>
-	<string>$(CMUX_IROH_V2_ENVIRONMENT)</string>
-	<key>CMUX_IROH_V2_BASE_URL</key>
-	<string>$(CMUX_IROH_V2_BASE_URL)</string>
-	<key>CMUX_IROH_V2_FORCE_RELAY</key>
-	<string>$(CMUX_IROH_V2_FORCE_RELAY)</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
-	<key>CFBundleVersion</key>
-	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<key>NSDockTilePlugIn</key>
-	<string>CmuxDockTilePlugin.plugin</string>
-	<key>LSApplicationCategoryType</key>
-	<string>public.app-category.developer-tools</string>
-	<key>LSArchitecturePriority</key>
-	<array>
-		<string>arm64</string>
-		<string>x86_64</string>
-	</array>
-	<key>NSHumanReadableCopyright</key>
-	<string></string>
-	<key>NSMainStoryboardFile</key>
-	<string></string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>A program running within cmux would like to use your microphone.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>A program running within cmux would like to use your camera.</string>
-	<key>NSCalendarsUsageDescription</key>
-	<string>A program running within cmux would like to access your calendars.</string>
-	<key>NSRemindersUsageDescription</key>
-	<string>A program running within cmux would like to access your reminders.</string>
-	<key>NSContactsUsageDescription</key>
-	<string>A program running within cmux would like to access your contacts.</string>
-	<key>NSLocationUsageDescription</key>
-	<string>A program running within cmux would like to access your location.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>A program running within cmux would like to access your photo library.</string>
-	<key>NSAudioCaptureUsageDescription</key>
-	<string>A program running within cmux would like to access your system's audio.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>A program running within cmux would like to use speech recognition.</string>
-	<key>NSMotionUsageDescription</key>
-	<string>A program running within cmux would like to access motion data.</string>
-	<key>NSSystemExtensionUsageDescription</key>
-	<string>cmux installs a network extension so this Mac can reach your Cloud machines on their private network. It runs only while you use cmux Cloud.</string>
-	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>A program running within cmux would like to use Bluetooth to discover passkeys and security keys.</string>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>A program running within cmux would like to use AppleScript.</string>
-	<key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
-	<true/>
-	<key>NSAppBundlesUsageDescription</key>
-	<string>A program running within cmux would like to access the contents of other apps.</string>
-	<key>NSAppDataUsageDescription</key>
-	<string>A program running within cmux would like to access data from other apps.</string>
-	<key>NSDesktopFolderUsageDescription</key>
-	<string>A program running within cmux would like to access files in your Desktop folder.</string>
-	<key>NSDocumentsFolderUsageDescription</key>
-	<string>A program running within cmux would like to access files in your Documents folder.</string>
-	<key>NSDownloadsFolderUsageDescription</key>
-	<string>A program running within cmux would like to access files in your Downloads folder.</string>
-	<key>NSFileProviderDomainUsageDescription</key>
-	<string>A program running within cmux would like to access files managed by a file provider.</string>
-	<key>NSNetworkVolumesUsageDescription</key>
-	<string>A program running within cmux would like to access files on a network volume.</string>
-	<key>NSRemovableVolumesUsageDescription</key>
-	<string>A program running within cmux would like to access files on a removable volume.</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>A program running within cmux would like to read and write your calendars.</string>
-	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>A program running within cmux would like to add events to your calendars.</string>
-	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>A program running within cmux would like to read and write your reminders.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>A program running within cmux would like to access your location.</string>
-	<key>NSSystemAdministrationUsageDescription</key>
-	<string>A program running within cmux would like to perform system administration tasks.</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>A program running within cmux would like to discover devices on your local network.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -212,6 +135,8 @@
 			<string>Alternate</string>
 		</dict>
 	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CMUXIrohRelayPolicyKeyID</key>
 	<string>$(CMUX_IROH_RELAY_POLICY_KEY_ID)</string>
 	<key>CMUXIrohRelayPolicyPublicKeyBase64</key>
@@ -233,6 +158,23 @@
 	</array>
 	<key>CMUXSidebarExtensionPointIdentifier</key>
 	<string>$(CMUX_SIDEBAR_EXTENSION_POINT_ID)</string>
+	<key>CMUX_IROH_V2_BASE_URL</key>
+	<string>$(CMUX_IROH_V2_BASE_URL)</string>
+	<key>CMUX_IROH_V2_ENVIRONMENT</key>
+	<string>$(CMUX_IROH_V2_ENVIRONMENT)</string>
+	<key>CMUX_IROH_V2_FORCE_RELAY</key>
+	<string>$(CMUX_IROH_V2_FORCE_RELAY)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.developer-tools</string>
+	<key>LSArchitecturePriority</key>
+	<array>
+		<string>arm64</string>
+		<string>x86_64</string>
+	</array>
+	<key>NSAppBundlesUsageDescription</key>
+	<string>A program running within cmux would like to access the contents of other apps.</string>
+	<key>NSAppDataUsageDescription</key>
+	<string>A program running within cmux would like to access data from other apps.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoadsInWebContent</key>
@@ -248,10 +190,62 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>A program running within cmux would like to use AppleScript.</string>
 	<key>NSAppleScriptEnabled</key>
 	<true/>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>A program running within cmux would like to access your system's audio.</string>
+	<key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
+	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>A program running within cmux would like to use Bluetooth to discover passkeys and security keys.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>A program running within cmux would like to read and write your calendars.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>A program running within cmux would like to access your calendars.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>A program running within cmux would like to add events to your calendars.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>A program running within cmux would like to use your camera.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>A program running within cmux would like to access your contacts.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>A program running within cmux would like to access files in your Desktop folder.</string>
+	<key>NSDockTilePlugIn</key>
+	<string>CmuxDockTilePlugin.plugin</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>A program running within cmux would like to access files in your Documents folder.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>A program running within cmux would like to access files in your Downloads folder.</string>
+	<key>NSFileProviderDomainUsageDescription</key>
+	<string>A program running within cmux would like to access files managed by a file provider.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string></string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>A program running within cmux would like to discover devices on your local network.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>A program running within cmux would like to access your location.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>A program running within cmux would like to access your location.</string>
+	<key>NSMainStoryboardFile</key>
+	<string></string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>A program running within cmux would like to use your microphone.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>A program running within cmux would like to access motion data.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>A program running within cmux would like to access files on a network volume.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>A program running within cmux would like to access your photo library.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>A program running within cmux would like to read and write your reminders.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>A program running within cmux would like to access your reminders.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>A program running within cmux would like to access files on a removable volume.</string>
 	<key>NSServices</key>
 	<array>
 		<dict>
@@ -293,6 +287,12 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>A program running within cmux would like to use speech recognition.</string>
+	<key>NSSystemAdministrationUsageDescription</key>
+	<string>A program running within cmux would like to perform system administration tasks.</string>
+	<key>NSSystemExtensionUsageDescription</key>
+	<string>cmux installs a network extension so this Mac can reach your Cloud machines on their private network. It runs only while you use cmux Cloud.</string>
 	<key>OSAScriptingDefinition</key>
 	<string>cmux.sdef</string>
 	<key>SUAutomaticallyUpdate</key>
@@ -307,6 +307,69 @@
 	<integer>86400</integer>
 	<key>SUSendProfileInfo</key>
 	<false/>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Cloud Sidebar Row</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.cmux.cloud-sidebar-row</string>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Bonsplit Tab Transfer</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.splittabbar.tabtransfer</string>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>cmux Sidebar Tab Reorder</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.cmux.sidebar-tab-reorder</string>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>cmux Right Sidebar Tab Reorder</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.cmux.right-sidebar-mode-reorder</string>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>cmux File Preview Transfer</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.cmux.filepreview.transfer</string>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>cmux Surface Resource</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.cmux.surface-resource</string>
+		</dict>
+	</array>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
 		<dict>
@@ -350,69 +413,6 @@
 					<string>text/markdown</string>
 				</array>
 			</dict>
-		</dict>
-	</array>
-	<key>UTExportedTypeDeclarations</key>
-	<array>
-		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>com.cmux.cloud-sidebar-row</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
-			<key>UTTypeDescription</key>
-			<string>Cloud Sidebar Row</string>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>com.splittabbar.tabtransfer</string>
-			<key>UTTypeDescription</key>
-			<string>Bonsplit Tab Transfer</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>com.cmux.sidebar-tab-reorder</string>
-			<key>UTTypeDescription</key>
-			<string>cmux Sidebar Tab Reorder</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>com.cmux.right-sidebar-mode-reorder</string>
-			<key>UTTypeDescription</key>
-			<string>cmux Right Sidebar Tab Reorder</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>com.cmux.filepreview.transfer</string>
-			<key>UTTypeDescription</key>
-			<string>cmux File Preview Transfer</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>com.cmux.surface-resource</string>
-			<key>UTTypeDescription</key>
-			<string>cmux Surface Resource</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
 		</dict>
 	</array>
 </dict>

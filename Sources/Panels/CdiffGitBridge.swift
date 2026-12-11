@@ -1,12 +1,12 @@
 import Foundation
 import WebKit
 
-/// Pont git du visualiseur de diff façon JetBrains (« cdiff », ouvert par `cmux jdiff`).
+/// Git bridge for the JetBrains-style diff viewer ("cdiff", opened by `cmux jdiff`).
 ///
-/// La page appelle `window.webkit.messageHandlers.cdiffGit.postMessage({ method, params })`
-/// et reçoit `{ ok, result | error }`. Seule la page principale d'une session
-/// `cmux-diff-viewer` enregistrée est acceptée (même contrôle que `DiffSidecarBridge`),
-/// et tous les chemins de fichiers doivent rester dans le dépôt demandé.
+/// The page calls `window.webkit.messageHandlers.cdiffGit.postMessage({ method, params })`
+/// and receives `{ ok, result | error }`. Only the main frame of a registered
+/// `cmux-diff-viewer` session is accepted (same check as `DiffSidecarBridge`),
+/// and every file path must stay inside the requested repository.
 @MainActor
 final class CdiffGitBridge: NSObject, WKScriptMessageHandlerWithReply {
     static let handlerName = "cdiffGit"
@@ -36,7 +36,7 @@ final class CdiffGitBridge: NSObject, WKScriptMessageHandlerWithReply {
               let body = message.body as? [String: Any],
               let method = body["method"] as? String,
               let params = body["params"] as? [String: Any] else {
-            replyHandler(["ok": false, "error": "Requête cdiff refusée"], nil)
+            replyHandler(["ok": false, "error": "cdiff request rejected"], nil)
             return
         }
         if method == "sendPrompt" {
@@ -58,15 +58,15 @@ final class CdiffGitBridge: NSObject, WKScriptMessageHandlerWithReply {
 }
 
 extension CdiffGitBridge {
-    /// Colle le prompt de revue dans le terminal d'où le diff a été ouvert
-    /// (collage « bracketed paste » : rien n'est validé, l'utilisateur relit puis Entrée).
-    /// À défaut, un terminal de l'espace de travail actif.
+    /// Pastes the review prompt into the terminal the diff was opened from
+    /// (bracketed paste: nothing is submitted, the user reviews it, then presses Enter).
+    /// Falls back to a terminal in the active workspace.
     fileprivate static func sendPrompt(params: [String: Any]) -> [String: Any] {
         guard let text = params["text"] as? String, !text.isEmpty else {
-            return ["ok": false, "error": "Prompt vide"]
+            return ["ok": false, "error": "Empty prompt"]
         }
         guard let app = AppDelegate.shared else {
-            return ["ok": false, "error": "cmux indisponible"]
+            return ["ok": false, "error": "cmux unavailable"]
         }
         var target: (workspace: Workspace, panel: TerminalPanel)?
         if let raw = params["terminal"] as? String, let id = UUID(uuidString: raw),
@@ -79,10 +79,10 @@ extension CdiffGitBridge {
             target = (workspace, panel)
         }
         guard let target else {
-            return ["ok": false, "error": "Aucun terminal où envoyer le prompt"]
+            return ["ok": false, "error": "No terminal to send the prompt to"]
         }
         guard target.panel.sendText(text) else {
-            return ["ok": false, "error": "Le terminal a refusé le texte"]
+            return ["ok": false, "error": "The terminal rejected the text"]
         }
         target.workspace.focusPanel(target.panel.id)
         return ["ok": true, "result": ["terminal": target.panel.id.uuidString]]
@@ -103,16 +103,16 @@ struct CdiffGitError: Error, CustomStringConvertible {
     let description: String
 }
 
-/// Opérations git du visualiseur. Synchrone : appelé hors du fil principal.
+/// Git operations for the viewer. Synchronous: called off the main thread.
 enum CdiffGit {
     private static let maxBytes = 4 * 1024 * 1024
 
     static func handle(_ request: CdiffGitRequest) throws -> Any {
         let p = request.params
-        guard let repoParam = p["repo"] else { throw CdiffGitError(description: "Dépôt manquant") }
+        guard let repoParam = p["repo"] else { throw CdiffGitError(description: "Missing repository") }
         let root = try repoRoot(repoParam)
         func path() throws -> String {
-            guard let value = p["path"] else { throw CdiffGitError(description: "Chemin manquant") }
+            guard let value = p["path"] else { throw CdiffGitError(description: "Missing path") }
             _ = try safeURL(root: root, path: value)
             return value
         }
@@ -141,16 +141,16 @@ enum CdiffGit {
         case "commit":
             let message = p["message"] ?? ""
             guard !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                throw CdiffGitError(description: "Message de commit vide")
+                throw CdiffGitError(description: "Empty commit message")
             }
             _ = try git(["commit", "-q", "-m", message], root)
             return try headSha(root)
         default:
-            throw CdiffGitError(description: "Méthode inconnue : \(request.method)")
+            throw CdiffGitError(description: "Unknown method: \(request.method)")
         }
     }
 
-    // MARK: - Opérations
+    // MARK: - Operations
 
     private static func status(_ root: String) throws -> [[String: Any]] {
         let out = try git(["status", "--porcelain=v1", "-z", "--untracked-files=all"], root)
@@ -195,7 +195,7 @@ enum CdiffGit {
         var local = Data()
         if FileManager.default.fileExists(atPath: url.path) {
             let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-            guard size <= maxBytes else { throw CdiffGitError(description: "Fichier trop gros pour le diff") }
+            guard size <= maxBytes else { throw CdiffGitError(description: "File too large to diff") }
             local = try Data(contentsOf: url)
         }
         let binary = base.contains(0) || local.contains(0)
@@ -213,7 +213,7 @@ enum CdiffGit {
         ]
     }
 
-    /// Écrit un contenu précis dans l'index sans toucher au fichier (staging bloc par bloc).
+    /// Writes exact content to the index without touching the file (chunk-by-chunk staging).
     private static func stageContent(_ root: String, path: String, content: String) throws {
         let sha = String(decoding: try git(["hash-object", "-w", "--stdin"], root, input: Data(content.utf8)), as: UTF8.self)
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -232,7 +232,7 @@ enum CdiffGit {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    // MARK: - Sécurité des chemins
+    // MARK: - Path safety
 
     private static func repoRoot(_ directory: String) throws -> String {
         let out = try git(["rev-parse", "--show-toplevel"], directory)
@@ -243,12 +243,12 @@ enum CdiffGit {
         let rootURL = URL(fileURLWithPath: root, isDirectory: true).standardizedFileURL
         let url = URL(fileURLWithPath: path, relativeTo: rootURL).standardizedFileURL
         guard url.path.hasPrefix(rootURL.path + "/") else {
-            throw CdiffGitError(description: "Chemin hors du dépôt : \(path)")
+            throw CdiffGitError(description: "Path outside the repository: \(path)")
         }
         return url
     }
 
-    // MARK: - Exécution de git
+    // MARK: - Running git
 
     private final class DataBox: @unchecked Sendable {
         var data = Data()
@@ -286,9 +286,9 @@ enum CdiffGit {
         process.waitUntilExit()
         guard process.terminationStatus == 0 else {
             let message = String(decoding: errBox.data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-            throw CdiffGitError(description: message.isEmpty ? "git \(args.first ?? "") a échoué" : message)
+            throw CdiffGitError(description: message.isEmpty ? "git \(args.first ?? "") failed" : message)
         }
-        guard out.count <= maxBytes * 2 else { throw CdiffGitError(description: "Sortie git trop volumineuse") }
+        guard out.count <= maxBytes * 2 else { throw CdiffGitError(description: "git output too large") }
         return out
     }
 }

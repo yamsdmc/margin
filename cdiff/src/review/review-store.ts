@@ -1,28 +1,28 @@
-/** a = HEAD (code d'origine, à gauche) ; b = version locale (à droite). */
+/** a = HEAD (original code, left); b = working copy (right). */
 export type ReviewSide = "a" | "b";
 
-/** Une remarque de revue attachée à une plage de lignes, comme dans une merge request. */
+/** A review comment attached to a range of lines, as in a merge request. */
 export interface ReviewComment {
   readonly id: string;
   readonly path: string;
   readonly side: ReviewSide;
-  /** Lignes 1-based, inclusives. */
+  /** 1-based lines, inclusive. */
   readonly from: number;
   readonly to: number;
-  /** Extrait du code au moment du commentaire : le prompt reste juste même si les lignes bougent. */
+  /** Code excerpt at comment time: the prompt stays accurate even if the lines move. */
   readonly code: string;
   readonly text: string;
-  /** Encart en cours d'écriture. */
+  /** Comment box being edited. */
   readonly editing: boolean;
-  /** Jamais validé : « Annuler » le supprime. */
+  /** Never submitted: "Cancel" deletes it. */
   readonly isNew: boolean;
-  /** Texte avant « Modifier », restauré par « Annuler ». */
+  /** Text before "Edit", restored by "Cancel". */
   readonly prevText?: string;
 }
 
 type NewComment = Pick<ReviewComment, "path" | "side" | "from" | "to" | "code">;
 
-/** Remarques en attente d'envoi, gardées entre les rechargements de la page. */
+/** Comments waiting to be sent, kept across page reloads. */
 export class ReviewStore {
   private items: ReviewComment[];
   private listeners = new Set<() => void>();
@@ -39,7 +39,7 @@ export class ReviewStore {
     return this.items.filter((c) => c.path === path && c.side === side);
   }
 
-  /** Remarques qui partiront dans le prompt (brouillons non vides compris). */
+  /** Comments that will go into the prompt (non-empty drafts included). */
   sendable(): ReviewComment[] {
     return this.items.filter((c) => c.text.trim() !== "");
   }
@@ -51,7 +51,7 @@ export class ReviewStore {
     return id;
   }
 
-  /** `silent` : mémorise sans redessiner (frappe dans l'encart). */
+  /** `silent`: store without redrawing (typing in the comment box). */
   update(id: string, patch: Partial<Omit<ReviewComment, "id">>, silent = false) {
     this.items = this.items.map((c) => (c.id === id ? { ...c, ...patch } : c));
     this.commit(silent);
@@ -76,7 +76,7 @@ export class ReviewStore {
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(this.items));
     } catch {
-      /* localStorage indisponible : on garde en mémoire */
+      /* localStorage unavailable: keep in memory */
     }
     if (!silent) for (const fn of this.listeners) fn();
   }

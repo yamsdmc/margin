@@ -8,7 +8,7 @@ export type Side = "a" | "b";
 export const chunkRange = (c: Chunk, side: Side) =>
   side === "a" ? { from: c.fromA, to: c.toA, end: c.endA } : { from: c.fromB, to: c.toB, end: c.endB };
 
-// ---------- Fond des lignes + mots modifiés ----------
+// ---------- Line backgrounds + changed words ----------
 
 export const setDecorations = StateEffect.define<DecorationSet>();
 export const diffDecorations = StateField.define<DecorationSet>({
@@ -27,7 +27,7 @@ export function buildDecorations(doc: Text, chunks: readonly Chunk[], side: Side
     const kind = kindOf(chunk);
     const { from, to, end } = chunkRange(chunk, side);
     if (from === to) {
-      // Côté vide : un fin trait à l'endroit où le bloc s'insère.
+      // Empty side: a thin line where the chunk is inserted.
       const line = doc.lineAt(Math.min(from, len));
       const cls = from > line.from || from > len ? "cm-diff-gap-after" : "cm-diff-gap-before";
       ranges.push(Decoration.line({ class: `${cls} cm-diff-gap-${kind}` }).range(line.from));
@@ -48,7 +48,7 @@ export function buildDecorations(doc: Text, chunks: readonly Chunk[], side: Side
   return Decoration.set(ranges, true);
 }
 
-// ---------- Couleur dans la colonne des numéros de ligne ----------
+// ---------- Color in the line-number gutter ----------
 
 class KindMarker extends GutterMarker {
   constructor(readonly elementClass: string) { super(); }

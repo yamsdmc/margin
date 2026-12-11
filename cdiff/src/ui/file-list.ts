@@ -1,7 +1,7 @@
 import type { ChangedFile } from "../backend/git-backend";
 
 const LABEL: Record<ChangedFile["status"], string> = {
-  modified: "Modifié", added: "Ajouté", deleted: "Supprimé", renamed: "Renommé", untracked: "Non versionné",
+  modified: "Modified", added: "Added", deleted: "Deleted", renamed: "Renamed", untracked: "Untracked",
 };
 
 export interface FileListActions {
@@ -12,7 +12,7 @@ export interface FileListActions {
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Panneau « Commit » de JetBrains : fichiers modifiés, cases à cocher, message, bouton Commit. */
+/** JetBrains-style "Commit" panel: changed files, checkboxes, message, Commit button. */
 export class FileList {
   readonly dom = document.createElement("aside");
   private files: ChangedFile[] = [];
@@ -28,7 +28,7 @@ export class FileList {
       <div class="files-head"></div>
       <ul class="files-list"></ul>
       <div class="commit-box">
-        <textarea placeholder="Message de commit" rows="3"></textarea>
+        <textarea placeholder="Commit message" rows="3"></textarea>
         <button class="commit-btn">Commit</button>
       </div>`;
     this.head = this.dom.querySelector(".files-head")!;
@@ -53,17 +53,17 @@ export class FileList {
 
   setFiles(root: string, files: ChangedFile[]) {
     const key = JSON.stringify([root, files, this.selected]);
-    if (key === this.lastKey) return; // rien n'a changé : pas de re-rendu (garde survol et clics)
+    if (key === this.lastKey) return; // nothing changed: skip re-render (keeps hover and clicks)
     this.lastKey = key;
     this.files = files;
     const staged = files.filter((f) => f.staged).length;
-    this.head.innerHTML = `Changes <span class="count">${files.length} fichier${files.length > 1 ? "s" : ""}</span>
-      <div class="files-repo">${esc(root.split("/").pop() ?? "")}${staged ? ` · ${staged} dans le commit` : ""}</div>`;
+    this.head.innerHTML = `Changes <span class="count">${files.length} file${files.length > 1 ? "s" : ""}</span>
+      <div class="files-repo">${esc(root.split("/").pop() ?? "")}${staged ? ` · ${staged} in the commit` : ""}</div>`;
     this.list.innerHTML = files.map((f) => {
       const slash = f.path.lastIndexOf("/");
       const check = f.staged && f.unstaged ? "partial" : f.staged ? "on" : "";
       return `<li class="file ${f.status}${f.path === this.selected ? " selected" : ""}" data-path="${esc(f.path)}" title="${LABEL[f.status]}">
-        <span class="check ${check}" title="Inclure dans le commit"></span>
+        <span class="check ${check}" title="Include in the commit"></span>
         <span class="name">${esc(f.path.slice(slash + 1))}</span><span class="dir">${esc(slash > 0 ? f.path.slice(0, slash) : "")}</span></li>`;
     }).join("");
     if (this.selected && !files.some((f) => f.path === this.selected)) this.selected = null;

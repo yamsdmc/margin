@@ -1,9 +1,9 @@
 import Foundation
 
-/// `cmux jdiff [dossier]` : ouvre le diff façon JetBrains (cdiff) du dépôt git
-/// dans un panneau à côté du terminal. La page est servie par le schéma
-/// `cmux-diff-viewer` (liste blanche par session) et parle à git via le pont
-/// Swift `cdiffGit` (Sources/Panels/CdiffGitBridge.swift).
+/// `cmux jdiff [directory]`: opens the JetBrains-style diff (cdiff) of the git
+/// repository in a pane next to the terminal. The page is served by the
+/// `cmux-diff-viewer` scheme (per-session allowlist) and talks to git through
+/// the `cdiffGit` Swift bridge (Sources/Panels/CdiffGitBridge.swift).
 extension CMUXCLI {
     func runJDiffCommand(
         commandArgs: [String],
@@ -22,14 +22,14 @@ extension CMUXCLI {
                 focus = false
             case "--cwd":
                 index += 1
-                guard index < commandArgs.count else { throw CLIError(message: "--cwd attend un dossier") }
+                guard index < commandArgs.count else { throw CLIError(message: "--cwd expects a directory") }
                 directoryArg = commandArgs[index]
             case "-h", "--help":
-                print("Usage: cmux jdiff [dossier] [--no-focus]\nOuvre le diff git façon JetBrains du dépôt (par défaut : dossier courant).")
+                print("Usage: cmux jdiff [directory] [--no-focus]\nOpens the JetBrains-style git diff of the repository (default: current directory).")
                 return
             default:
                 guard !arg.hasPrefix("-"), directoryArg == nil else {
-                    throw CLIError(message: "Argument inconnu : \(arg). Usage : cmux jdiff [dossier] [--no-focus]")
+                    throw CLIError(message: "Unknown argument: \(arg). Usage: cmux jdiff [directory] [--no-focus]")
                 }
                 directoryArg = arg
             }
@@ -40,7 +40,7 @@ extension CMUXCLI {
         let template = try jdiffTemplateURL(socketPath: socketPath)
         var html = try String(contentsOf: template, encoding: .utf8)
         var config: [String: String] = ["repo": repo]
-        // Terminal d'origine : c'est là que « Envoyer les retours » colle le prompt.
+        // Originating terminal: this is where "Send review" pastes the prompt.
         if let surface = ProcessInfo.processInfo.environment["CMUX_SURFACE_ID"],
            UUID(uuidString: surface) != nil {
             config["terminal"] = surface
@@ -55,7 +55,7 @@ extension CMUXCLI {
         let directory = try diffViewerDirectory()
         let token = UUID().uuidString.lowercased()
         guard let origin = URL(string: "\(DiffViewerURLMapper.scheme)://\(token)") else {
-            throw CLIError(message: "Impossible de construire l'URL du visualiseur")
+            throw CLIError(message: "Could not build the viewer URL")
         }
         let mapper = DiffViewerURLMapper(token: token, rootDirectory: directory, origin: origin)
         let pageURL = directory.appendingPathComponent("cdiff-\(token.prefix(8)).html", isDirectory: false)
@@ -95,14 +95,14 @@ extension CMUXCLI {
         }
     }
 
-    /// `cdiff.html` est embarqué à côté de l'app web du diff : Resources/markdown-viewer/cdiff/.
+    /// `cdiff.html` is bundled next to the diff web app: Resources/markdown-viewer/cdiff/.
     private func jdiffTemplateURL(socketPath: String) throws -> URL {
         let webviews = try diffViewerBundledAssetDirectory(runtime: diffViewerRuntime(socketPath: socketPath))
         let url = webviews.deletingLastPathComponent()
             .appendingPathComponent("cdiff", isDirectory: true)
             .appendingPathComponent("cdiff.html", isDirectory: false)
         guard FileManager.default.fileExists(atPath: url.path) else {
-            throw CLIError(message: "cdiff.html introuvable dans l'app (\(url.path))")
+            throw CLIError(message: "cdiff.html not found in the app (\(url.path))")
         }
         return url
     }
@@ -119,7 +119,7 @@ extension CMUXCLI {
         let data = output.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         guard process.terminationStatus == 0 else {
-            throw CLIError(message: "Pas un dépôt git : \(directory)")
+            throw CLIError(message: "Not a git repository: \(directory)")
         }
         return String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
     }
