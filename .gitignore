@@ -87,3 +87,6 @@ Packages/Shared/CmuxTerminalClient/CmuxTerminalClient.xcframework/
 # margin : prototype web du diff (cdiff)
 cdiff/node_modules/
 cdiff/dist/
+
+# margin: private working notes, never pushed
+/docs/margin/
